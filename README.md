@@ -7,6 +7,7 @@
 <p align="center">
   A working script you can clone and build in one command.<br>
   <a href="https://xclient.dev/osrs/developer/docs">Developer docs</a> ·
+  <a href="https://ieasyscript.github.io/xclient-script-api/">API reference</a> ·
   <a href="https://xclient.dev/osrs/developer">Developer portal</a>
 </p>
 
@@ -39,6 +40,8 @@ ever given to players.
 
 Full documentation, including an API cookbook and the common traps, is at
 **[xclient.dev/osrs/developer/docs](https://xclient.dev/osrs/developer/docs)**.
+Every class and method a script can use is in the
+**[API reference](https://ieasyscript.github.io/xclient-script-api/)**, rebuilt for each client release.
 
 ## Quick start
 
