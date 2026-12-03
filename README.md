@@ -202,6 +202,12 @@ must be set for the check to apply at all.
    start is clean.
 6. **Keep `build()` and `render()` cheap.** They run every frame. No waiting, no clicking, no
    network calls (such as `GrandExchange.getPrice`).
+7. **Work in a schedule.** Players can run your script in a rotation, where the Script Queue stops
+   it for a timed job and starts it again later from wherever the player is. Start from anywhere,
+   fetch your own gear, and stop with `reliability().stop(reason)` when done. If your script has
+   trips, call `QueueSafety.setSafeToSwitch(false)` when leaving the bank and `true` when back
+   (needs `minClientVersion = "3.3.0"`). Details: "Schedules and the Script Queue" in the
+   developer docs.
 
 ## Common traps
 
