@@ -147,6 +147,21 @@ Also worth doing:
 A reviewer reads the source, then approves or rejects with a note. For later versions, use
 **Upload new version** on your script's page. The portal explains pricing and payouts in full.
 
+### Or publish from GitHub
+
+Keep your script in a GitHub repo (private is fine) and skip the uploads:
+
+1. Install the Project X app on the repo from
+   [Publish from GitHub](https://xclient.dev/developer/github). It can only read the repo.
+2. Push a version tag: `git tag v1.2.0 && git push origin v1.2.0`. The included
+   `.github/workflows/release.yml` builds the jar and publishes a GitHub Release with it attached.
+3. Submit the script with **From a GitHub Release**, or link an existing script to the repo on its
+   versions page. After that, every release you publish goes to review by itself, with the release
+   notes as the changelog.
+
+The tag is the store version (`v1.2.0` is `1.2.0`). The reviewer reads the code at the tag's
+commit, so keep build output and other large files out of the repo.
+
 ## Two version numbers, and which is which
 
 They are easy to mix up, and mixing them up stops your script loading.

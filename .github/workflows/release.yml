@@ -1,0 +1,49 @@
+# Push a version tag and this builds your script and publishes a GitHub Release with the jar
+# attached:
+#
+#   git tag v1.2.0
+#   git push origin v1.2.0
+#
+# With the Project X GitHub app installed on this repo and the repo linked to your store listing,
+# the release goes to review on its own (https://xclient.dev/developer/github). The tag is the
+# store version (v1.2.0 is 1.2.0), so keep it in step with `version` in your @PluginDescriptor.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+
+      # gh uploads the files to a draft first and publishes once they are all there, so the store
+      # never sees a release without its jar. The release notes become your changelog: edit them
+      # on GitHub before or after, or pass --notes "..." here.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            build/libs/*.jar \
+            build/distributions/*-source.zip \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes \
+            --verify-tag
