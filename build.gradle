@@ -64,9 +64,9 @@ dependencies {
         compileOnly "com.projectx:projectx:${clientVersion}@jar"
     }
 
-    // Anything your script needs on top of the client goes here; shadowJar bundles it into
-    // your jar. Most scripts need nothing: the client already ships Guava, Gson, OkHttp and
-    // Apache Commons Lang and Text.
+    // Most scripts need nothing more: the client already ships Guava, Gson, OkHttp and Apache Commons
+    // Lang and Text. Anything added here is bundled into your own jar, but the store only builds with
+    // what the client has, so don't use it in a script you want to sell.
     // implementation 'org.example:some-library:1.2.3'
 }
 
@@ -82,11 +82,11 @@ shadowJar {
     exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'module-info.class'
 }
 
-// The store wants the source your jar was built from, as a .zip, next to the jar.
+// The store builds your script from its source, so the zip is what you upload. The jar is for testing it yourself.
 // ./gradlew build makes both: build/libs/<pluginName>.jar and build/distributions/<pluginName>-source.zip
 tasks.register('sourceZip', Zip) {
     group = 'build'
-    description = 'Zips the source for uploading to the store alongside the jar.'
+    description = 'Zips the source for uploading to the store.'
     archiveFileName = "${pluginName}-source.zip"
     destinationDirectory = layout.buildDirectory.dir('distributions')
     preserveFileTimestamps = false

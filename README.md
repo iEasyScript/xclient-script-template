@@ -35,8 +35,8 @@ on, and it shows the parts every store script should have:
 - the shared stats panel (`ScriptPanel`, `SkillTracker`) every Project X script uses;
 - an inventory-setup picker in its settings, loaded with `Loadout`.
 
-Your source stays yours. The store needs your source to review a build, but only the jar is
-ever given to players.
+Your source stays yours. The store builds your script from it and a reviewer reads it, but players
+only ever get the jar.
 
 Full documentation, including an API cookbook and the common traps, is at
 **[xclient.dev/osrs/developer/docs](https://xclient.dev/osrs/developer/docs)**.
@@ -58,8 +58,8 @@ That produces two files:
 
 | File | What it is |
 |---|---|
-| `build/libs/TemplatePlugin.jar` | The script. This is what you upload |
-| `build/distributions/TemplatePlugin-source.zip` | Its source, which the store asks for alongside the jar |
+| `build/libs/TemplatePlugin.jar` | The script, for [testing it](#testing-it-the-dev-folder) yourself |
+| `build/distributions/TemplatePlugin-source.zip` | Its source. This is what you upload; the store makes the jar from it |
 
 ## Project layout
 
@@ -135,8 +135,8 @@ Also worth doing:
 
 1. `./gradlew build`.
 2. Sign in on the [developer portal](https://xclient.dev/osrs/developer) and choose
-   **Submit a script**. Upload `build/libs/<pluginName>.jar` and
-   `build/distributions/<pluginName>-source.zip`.
+   **Submit a script**. Upload `build/distributions/<pluginName>-source.zip`, not the jar: the store
+   builds that from your code, usually in under a minute.
 3. **Internal name** must be your plugin class's simple name, exactly. It cannot be changed
    later.
 4. **Version** must match `version` in your `@PluginDescriptor`. Each version can be uploaded
@@ -144,7 +144,12 @@ Also worth doing:
 5. Set a price for 1 week, 2 weeks and 1 month in X Tokens (zero for free). You keep 70% of every
    sale.
 
-A reviewer reads the source, then approves or rejects with a note. For later versions, use
+If the code doesn't build, your script's page shows the file and line, and you can send the same
+version again. The store compiles your Java files itself and doesn't run your `build.gradle`, so
+every class your script uses has to be in the zip, and it can only use libraries the client has.
+Sending the same code again under a new version number is refused.
+
+Once it builds, a reviewer reads the source, then approves or rejects with a note. For later versions, use
 **Upload new version** on your script's page. The portal explains pricing and payouts in full.
 
 ### Or publish from GitHub
@@ -154,13 +159,13 @@ Keep your script in a GitHub repo (private is fine) and skip the uploads:
 1. Install the Project X app on the repo from
    [Publish from GitHub](https://xclient.dev/developer/github). It can only read the repo.
 2. Push a version tag: `git tag v1.2.0 && git push origin v1.2.0`. The included
-   `.github/workflows/release.yml` builds the jar and publishes a GitHub Release with it attached.
+   `.github/workflows/release.yml` checks that it builds and publishes a GitHub Release.
 3. Submit the script with **From a GitHub Release**, or link an existing script to the repo on its
    versions page. After that, every release you publish goes to review by itself, with the release
    notes as the changelog.
 
-The tag is the store version (`v1.2.0` is `1.2.0`). The reviewer reads the code at the tag's
-commit, so keep build output and other large files out of the repo.
+The tag is the store version (`v1.2.0` is `1.2.0`). The store builds the code at the tag's
+commit, and the reviewer reads the same code, so keep build output and other large files out of the repo.
 
 ## Two version numbers, and which is which
 
