@@ -88,7 +88,7 @@ To make it yours:
 
 The build compiles against the Project X client jar. It finds one in this order:
 
-1. `-PprojectxClientPath=/path/to/projectx-2.0.0.jar`, if you pass it;
+1. `-PprojectxClientPath=/path/to/projectx-2.59.0.jar`, if you pass it;
 2. the copy the Project X launcher already downloaded, `~/.projectx/projectx-<version>.jar`
    (`%USERPROFILE%\.projectx\` on Windows);
 3. otherwise it downloads `projectx-<version>.jar` from the
@@ -168,7 +168,7 @@ They are easy to mix up, and mixing them up stops your script loading.
 
 | | What it is | Now | Where it goes |
 |---|---|---|---|
-| **Client release** | What the client is called | `2.0.0` | `projectxClientVersion` in `gradle.properties` |
+| **Client release** | What the client is called | `2.59.0` | `projectxClientVersion` in `gradle.properties` |
 | **Plugin API** | What the client offers scripts | `3.0.0` | `minClientVersion` in your `@PluginDescriptor` |
 
 `minClientVersion` is the oldest plugin API your script needs. A client that offers less will not
