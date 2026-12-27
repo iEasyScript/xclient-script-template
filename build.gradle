@@ -15,12 +15,41 @@ def pluginName = project.findProperty('pluginName') ?: 'TemplatePlugin'
 // Which client jar to compile against, in this order:
 //   1. -PprojectxClientPath=/path/to/projectx-x.y.z.jar, if given;
 //   2. the jar the Project X launcher already downloaded, ~/.projectx/projectx-<version>.jar;
-//   3. otherwise it is downloaded from the client's GitHub release.
+//   3. otherwise it is downloaded from xclient.dev.
+// <version> is the newest release unless gradle.properties pins one. The last version found is
+// remembered, so an offline build still works.
 // Always compile against the client players are running. Constants such as item, object and
 // widget ids are copied into your classes at compile time, so an old client jar bakes old
 // ids into your script.
-def clientVersion = project.findProperty('projectxClientVersion') ?: '2.59.0'
+def newestClientVersion = {
+    try {
+        def connection = new URL('https://xclient.dev/api/v1/client/latest').openConnection()
+        connection.connectTimeout = 5000
+        connection.readTimeout = 5000
+        return connection.inputStream.withCloseable { new groovy.json.JsonSlurper().parse(it, 'UTF-8').version }
+    } catch (IOException | groovy.json.JsonException ignored) {
+        return null
+    }
+}
+def resolveClientVersion = {
+    def wanted = project.findProperty('projectxClientVersion') ?: 'latest'
+    if (wanted != 'latest') {
+        return wanted
+    }
+    def remembered = file('.gradle/projectx-client-version')
+    def newest = gradle.startParameter.offline ? null : newestClientVersion()
+    if (newest) {
+        remembered.parentFile.mkdirs()
+        remembered.text = newest
+        return newest
+    }
+    if (remembered.isFile()) {
+        return remembered.text.trim()
+    }
+    throw new GradleException('Could not reach xclient.dev to find the newest client. Set projectxClientVersion to a version in gradle.properties.')
+}
 def clientPath = project.findProperty('projectxClientPath')
+def clientVersion = clientPath ? null : resolveClientVersion()
 if (!clientPath) {
     def launcherJar = new File(System.getProperty('user.home'), ".projectx/projectx-${clientVersion}.jar")
     if (launcherJar.isFile()) {
@@ -29,7 +58,7 @@ if (!clientPath) {
 }
 logger.lifecycle(clientPath
         ? "Compiling against ${clientPath}"
-        : "Compiling against client ${clientVersion}, downloaded from its GitHub release")
+        : "Compiling against client ${clientVersion}, downloaded from xclient.dev")
 
 java {
     toolchain {

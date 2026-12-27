@@ -88,20 +88,20 @@ To make it yours:
 
 The build compiles against the Project X client jar. It finds one in this order:
 
-1. `-PprojectxClientPath=/path/to/projectx-2.59.0.jar`, if you pass it;
+1. `-PprojectxClientPath=/path/to/projectx-x.y.z.jar`, if you pass it;
 2. the copy the Project X launcher already downloaded, `~/.projectx/projectx-<version>.jar`
    (`%USERPROFILE%\.projectx\` on Windows);
 3. otherwise it downloads `projectx-<version>.jar` from the
    [client releases on xclient.dev](https://xclient.dev/api/v1/client/releases).
 
-`<version>` is `projectxClientVersion` in `gradle.properties`. The first line of the build says
-which jar it used.
+`<version>` is the newest client, because `projectxClientVersion` in `gradle.properties` is set to
+`latest`. The first line of the build says which jar it used.
 
 **Always build against the client players are running.** Item, object and widget ids are Java
 constants, and the compiler copies their values into your classes. A jar built against an old
 client keeps the old values even when it runs on a new one, which is how a script ends up
-clicking the wrong widget after a game update. When a new client is released, bump
-`projectxClientVersion`, rebuild, and upload a new version.
+clicking the wrong widget after a game update. When a game update moves something your script
+uses, rebuild it on the new client and upload a new version.
 
 ## Testing it: the dev folder
 
@@ -173,7 +173,7 @@ They are easy to mix up, and mixing them up stops your script loading.
 
 | | What it is | Now | Where it goes |
 |---|---|---|---|
-| **Client release** | What the client is called | `2.59.0` | `projectxClientVersion` in `gradle.properties` |
+| **Client release** | What the client is called | `latest`, the newest release | `projectxClientVersion` in `gradle.properties` |
 | **Plugin API** | What the client offers scripts | `3.0.0` | `minClientVersion` in your `@PluginDescriptor` |
 
 `minClientVersion` is the oldest plugin API your script needs. A client that offers less will not
